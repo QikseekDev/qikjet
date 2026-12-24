@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Scramjet STATIC</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -256,6 +256,23 @@
   #home{top:52px}
   #load-bar{top:50px;z-index:31}
   @media(max-width:420px){.tb{width:32px}#toolbar{padding:0 4px}}
+
+  /* mobile + customization */
+  :root{--accent:#7ec8ff;--top:calc(52px + env(safe-area-inset-top, 0px))}
+  #toolbar{height:var(--top);padding-top:env(safe-area-inset-top, 0px)}
+  #urlform{flex:1;min-width:0;display:flex}
+  #browser{top:var(--top);height:calc(100% - var(--top))}
+  #home{top:var(--top);justify-content:flex-start;overflow-y:auto;padding:24px 0 16px;bottom:calc(36px + env(safe-area-inset-bottom, 0px))}
+  #home>*{flex-shrink:0}
+  #home>.title{margin-top:auto}
+  #wisp-panel{margin-bottom:auto}
+  #load-bar{top:calc(var(--top) - 2px);background:var(--accent)}
+  #urlbar:focus{border-color:var(--accent)}
+  .transport-opt.active,.wisp-btn#wisp-set-btn{background:var(--accent);border-color:var(--accent)}
+  #engine-select{flex:1;min-width:0;background:#0d1216;color:#cfe9ff;border:1px solid rgba(126,200,255,.3);border-radius:999px;padding:.5rem .9rem;font:.78rem Roboto,sans-serif}
+  #accent-input{width:44px;height:32px;border:0;background:none;cursor:pointer}
+  @media(pointer:coarse){#urlbar,#searchbar,#wisp-url-input,#engine-select{font-size:16px}.tb{height:44px}}
+  @media(max-width:480px){#wisp-panel .wisp-row{flex-wrap:wrap}#wisp-url-input,.transport-toggle{flex-basis:100%}.transport-opt .suggested{display:none}#reload-toast{white-space:normal;left:12px;right:12px}}
 </style>
   </head>
   <body>
@@ -270,20 +287,20 @@
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
           <polyline points="9 22 9 12 15 12 15 22"/>
         </svg></button>
-      <input id="urlbar" type="text" inputmode="url" placeholder="Search or enter address" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <form id="urlform" action="#"><input id="urlbar" type="text" inputmode="url" placeholder="Search or enter address" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Address" /></form>
     </nav>
     <div id="build-label">Build 2.0</div>
     <a id="about-link" href="https://hahahah67-pixel.github.io/scramjet-static/about.md" target="_blank" rel="noopener">about</a>
     <div id="home">
       <h1 class="title">Scramjet <span>STATIC</span></h1>
-      <div class="bar-wrap">
-        <input id="searchbar" type="text" placeholder="Browse the web" autocomplete="off" autocorrect="off" spellcheck="false" />
-        <button id="go-btn" aria-label="Go">
+      <form class="bar-wrap" id="searchform" action="#">
+        <input id="searchbar" type="text" placeholder="Browse the web" enterkeyhint="go" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" />
+        <button id="go-btn" type="submit" aria-label="Go">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
           </svg>
         </button>
-      </div>
+      </form>
       <p id="status">Initialising…</p>
 
       <!-- WISP server settings panel -->
@@ -309,6 +326,18 @@
           </div>
           <button id="transport-save-btn" class="wisp-btn save">Save</button>
           <button id="transport-reset-btn" class="wisp-btn reset">Reset</button>
+        </div>
+
+        <div class="wisp-divider"></div>
+        <div class="wisp-label">CUSTOMIZE</div>
+        <div class="wisp-row">
+          <select id="engine-select" aria-label="Search engine">
+            <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+            <option value="https://www.google.com/search?q=">Google</option>
+            <option value="https://www.bing.com/search?q=">Bing</option>
+            <option value="https://search.brave.com/search?q=">Brave</option>
+          </select>
+          <input id="accent-input" type="color" value="#7ec8ff" aria-label="Accent color" />
         </div>
       </div>
     </div>
@@ -676,6 +705,28 @@
       // resolves inside the init sequence below — this avoids briefly
       // showing the built-in fallback before a fork's custom .txt values load
 
+      // ── Customization ──
+      const engineSelect = document.getElementById('engine-select')
+      const accentInput = document.getElementById('accent-input')
+      const setAccent = c => document.documentElement.style.setProperty('--accent', c)
+      try {
+        engineSelect.value = localStorage.getItem('fish-engine') || engineSelect.value
+        if (engineSelect.selectedIndex < 0) engineSelect.selectedIndex = 0
+        accentInput.value = localStorage.getItem('fish-accent') || accentInput.value
+      } catch (e) {}
+      setAccent(accentInput.value)
+      engineSelect.addEventListener('change', () => { try { localStorage.setItem('fish-engine', engineSelect.value) } catch (e) {} })
+      accentInput.addEventListener('input', () => {
+        setAccent(accentInput.value)
+        try { localStorage.setItem('fish-accent', accentInput.value) } catch (e) {}
+      })
+
+      // ── Submit (Enter / mobile Go key) ──
+      let ready = false
+      let queued = null
+      document.getElementById('urlform').addEventListener('submit', e => { e.preventDefault(); navigate(urlbar.value) })
+      document.getElementById('searchform').addEventListener('submit', e => { e.preventDefault(); navigate(bar.value) })
+
       function updateButtons() {
         backBtn.disabled = browsing ? pos <= 0 : pos < 0
         fwdBtn.disabled = !browsing || pos >= stack.length - 1
@@ -709,6 +760,7 @@
         aboutLink.style.display = 'none'
         urlbar.value = url
         urlbar.blur()
+        bar.blur()
         frame.contentWindow.location.replace(sj.encodeUrl(url))
         updateButtons()
       }
@@ -716,6 +768,7 @@
       function navigate(raw) {
         const url = toUrl(raw)
         if (!url) return
+        if (!ready) { queued = raw; urlbar.blur(); bar.blur(); return }
         traveling = false
         load(url)
       }
@@ -763,7 +816,6 @@
         showHome()
         history.replaceState({ home: true }, '')
       })
-      urlbar.addEventListener('keydown', e => { if (e.key === 'Enter') navigate(urlbar.value) })
       urlbar.addEventListener('focus', () => urlbar.select())
 
       const RELOAD_ICON = `
@@ -928,7 +980,7 @@
         if (/^https?:\/\//i.test(s)) return s
         if (/^\/\//.test(s)) return 'https:' + s
         if (/^[^\s]+\.[^\s]+$/.test(s)) return 'https://' + s
-        return 'https://duckduckgo.com/?q=' + encodeURIComponent(s)
+        return engineSelect.value + encodeURIComponent(s)
       }
 
       try {
@@ -1013,12 +1065,8 @@
 
         history.replaceState({ home: true }, '')
         status.textContent = 'Ready'
-
-
-        
-
-        document.getElementById('go-btn').addEventListener('click', () => navigate(bar.value))
-        bar.addEventListener('keydown', e => { if (e.key === 'Enter') navigate(bar.value) })
+        ready = true
+        if (queued) navigate(queued)
 
       } catch (err) {
         status.style.color = '#f87171'
