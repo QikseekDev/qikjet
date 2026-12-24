@@ -10,7 +10,7 @@
     "type": "git",
     "url": "git+https://github.com/hahahah67-pixel/scramjet-static.git"
   },
-  "keywords": math, reading, .edu, learn, school, work, study, lessons, grades,
-  "author": hahahah67-pixel,
+  "keywords": ["math", "reading", ".edu", "learn", "school", "work", "study", "lessons", "grades"],
+  "author": "hahahah67-pixel",
   "license": "APGL 3.0"
 }
