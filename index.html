@@ -49,120 +49,6 @@
       }
       #about-link:hover { color: rgba(255,255,255,0.55); }
 
-      /* ── Release notes modal ─────────────────────────────────────── */
-      #release-overlay {
-        position: fixed;
-        inset: 0;
-        background: rgba(0,0,0,0.55);
-        backdrop-filter: blur(3px);
-        z-index: 150;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.3s ease;
-      }
-      #release-overlay.visible {
-        opacity: 1;
-        pointer-events: auto;
-      }
-
-      #release-modal {
-        width: min(440px, 88vw);
-        max-height: 82vh;
-        overflow-y: auto;
-        background: #0d0d0d;
-        border: 1px solid rgba(255,255,255,0.12);
-        border-radius: 22px;
-        padding: 1.8rem 1.6rem;
-        box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-        transform: scale(0.92) translateY(12px);
-        transition: transform 0.32s cubic-bezier(.2,1,.3,1), opacity 0.3s ease;
-        opacity: 0;
-      }
-      #release-overlay.visible #release-modal {
-        transform: scale(1) translateY(0);
-        opacity: 1;
-      }
-
-      #release-modal h2 {
-        font-family: 'Roboto', sans-serif;
-        font-size: 1.35rem;
-        font-weight: 500;
-        color: #fff;
-        text-align: center;
-        margin-bottom: 0.7rem;
-        letter-spacing: 0.01em;
-      }
-
-      #release-modal .intro {
-        font-family: 'Roboto', sans-serif;
-        font-size: 0.86rem;
-        font-weight: 300;
-        color: rgba(255,255,255,0.72);
-        line-height: 1.55;
-        text-align: center;
-        margin-bottom: 1.3rem;
-      }
-
-      #release-modal .subheading {
-        font-family: 'Roboto', sans-serif;
-        font-size: 0.78rem;
-        font-weight: 500;
-        color: #7ec8ff;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        margin-bottom: 0.5rem;
-      }
-
-      #release-notes-box {
-        background: rgba(126,200,255,0.07);
-        border: 1px solid rgba(126,200,255,0.2);
-        border-radius: 14px;
-        padding: 0.9rem 1rem;
-        margin-bottom: 1.2rem;
-        font-family: 'Roboto', sans-serif;
-        font-size: 0.8rem;
-        color: rgba(255,255,255,0.85);
-        line-height: 1.7;
-      }
-
-      #release-notes-box ul {
-        margin: 0;
-        padding-left: 1.1rem;
-      }
-      #release-notes-box li { margin-bottom: 0.45rem; }
-      #release-notes-box li:last-child { margin-bottom: 0; }
-
-      #release-modal .outro {
-        font-family: 'Roboto', sans-serif;
-        font-size: 0.82rem;
-        font-weight: 300;
-        color: rgba(255,255,255,0.65);
-        text-align: center;
-        line-height: 1.5;
-        margin-bottom: 1.4rem;
-      }
-
-      #release-close-btn {
-        display: block;
-        margin: 0 auto;
-        background: #4a9eff;
-        color: #06121f;
-        border: none;
-        font-family: 'Roboto', sans-serif;
-        font-size: 0.9rem;
-        font-weight: 500;
-        letter-spacing: 0.03em;
-        padding: 0.65rem 2.4rem;
-        border-radius: 999px;
-        cursor: pointer;
-        transition: background 0.15s, transform 0.08s;
-      }
-      #release-close-btn:hover { background: #6ab0ff; }
-      #release-close-btn:active { transform: scale(0.95); }
-
       /* ── WISP settings panel ─────────────────────────────────────── */
       #wisp-panel {
         width: min(600px, 88vw);
@@ -307,42 +193,6 @@
         opacity: 0;
         transform: translateX(-40px);
       }
-      #browser { position: fixed; inset: 0; width: 100%; height: 100%; border: none; background: #111; z-index: 17 !important; display: none; }
-      #browser.visible { display: block; }
-
-      /* Floating action pill — black rounded bar, bottom center.
-         Reload button in front (left), Home button behind (right). */
-      #fab-bar {
-        position: fixed;
-        bottom: 1.1rem;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 20;
-        display: none;
-        align-items: center;
-        gap: 0.4rem;
-        background: rgba(0,0,0,0.75);
-        border: 1px solid rgba(255,255,255,0.15);
-        border-radius: 999px;
-        padding: 0.3rem;
-        backdrop-filter: blur(8px);
-      }
-      #fab-bar.visible { display: flex; }
-
-      .fab-btn {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        color: #fff;
-        transition: background 0.15s, transform 0.1s;
-        flex-shrink: 0;
-      }
-      .fab-btn:hover { background: rgba(255,255,255,0.12); }
-      .fab-btn:active { transform: scale(0.92); }
 
       /* Yellow reload/network toast — same shape as wisp toast, different side */
       #reload-toast {
@@ -394,40 +244,34 @@
         opacity: 0;
         border-radius: 0 2px 2px 0;
       }
-    </style>
+    
+  #toolbar{position:fixed;top:0;left:0;right:0;height:52px;z-index:30;display:flex;align-items:center;gap:2px;padding:0 8px;background:#14161a;border-bottom:1px solid #2a2e35}
+  .tb{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:none;color:#e6e9ee;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px}
+  .tb:hover{background:#262a31}.tb:disabled{opacity:.3;cursor:default;background:none}
+  .tb:focus-visible{outline:2px solid #7ec8ff}
+  #urlbar{flex:1;min-width:0;height:36px;margin-left:6px;padding:0 16px;border-radius:18px;border:1px solid transparent;background:#262a31;color:#fff;font:14px Roboto,sans-serif;outline:none}
+  #urlbar:focus{border-color:#7ec8ff;background:#000}
+  #browser{position:fixed;top:52px;left:0;width:100%;height:calc(100% - 52px);border:0;background:#fff;z-index:17;display:none}
+  #browser.visible{display:block}
+  #home{top:52px}
+  #load-bar{top:50px;z-index:31}
+  @media(max-width:420px){.tb{width:32px}#toolbar{padding:0 4px}}
+</style>
   </head>
   <body>
-    <div id="release-overlay">
-      <div id="release-modal">
-        <h2>Welcome to Scramjet STATIC v2</h2>
-        <p class="intro">
-          Scramjet STATIC v2 has arrived — featuring bug fixes, new features,
-          and overall improvements to the SJ-STATIC engine, from navigation
-          reliability to a brand new settings panel.
-        </p>
-        <div class="subheading">Release Notes</div>
-        <div id="release-notes-box">
-          <ul>
-            <li>Rebuilt back/forward navigation to reliably return home without falling through to the browser's own history</li>
-            <li>Fixed a service worker race condition that could cause the app to hang on "Writing config…" after a reload</li>
-            <li>Added a persistent WISP server settings panel — set and save a custom WISP server directly from the home screen, no redeployment needed</li>
-            <li>Added live transport method switching between libcurl and epoxy — swap transports without reloading the page, your WISP server carries over automatically</li>
-            <li>Added real, verifiable transport confirmation — open DevTools and inspect the &lt;html&gt; tag's data-active-transport attribute to see which transport is actually handling requests, read straight from bare-mux's own internal state, not just what the UI claims</li>
-            <li>Added a real animated loading progress bar for page navigation</li>
-            <li>Added floating reload and home controls, including live network-loss detection during reload with a clear "no internet" message</li>
-            <li>Added an About page (about.md) linked from the home screen, plus a build version label</li>
-            <li>Added fork-friendly configuration — wisp.txt and transport.txt at the repo root let anyone who forks the project set their own default WISP server or transport method just by editing a text file, no code changes required</li>
-            <li>Added a one-time "Welcome to Scramjet STATIC v2" release popup with full changelog, shown on first visit to this version</li>
-            <li>Fixed home screen footer text (build label and About link) remaining visible through the proxy iframe instead of being hidden while browsing</li>
-            <li>General stability improvements across service worker registration, IndexedDB handling, and transport initialization</li>
-            <li>Full firefox support is now added, expoy transport enables compatibility with Firefox</li>
-          </ul>
-        </div>
-        <p class="outro">Enjoy Scramjet STATIC build 2.0 — thanks for using the proxy!</p>
-        <button id="release-close-btn">Got it!</button>
-      </div>
-    </div>
-
+    <nav id="toolbar">
+      <button class="tb" id="back-btn" aria-label="Back" title="Back" disabled>&#8592;</button>
+      <button class="tb" id="fwd-btn" aria-label="Forward" title="Forward" disabled>&#8594;</button>
+      <button class="tb" id="reload-fab" aria-label="Reload" title="Reload"><svg id="reload-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg></button>
+      <button class="tb" id="home-fab" aria-label="Home" title="Home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg></button>
+      <input id="urlbar" type="text" inputmode="url" placeholder="Search or enter address" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    </nav>
     <div id="build-label">Build 2.0</div>
     <a id="about-link" href="https://hahahah67-pixel.github.io/scramjet-static/about.md" target="_blank" rel="noopener">about</a>
     <div id="home">
@@ -481,22 +325,6 @@
     <!-- Baby blue loading bar -->
     <div id="load-bar"></div>
 
-    <!-- Floating action pill: reload (front/left), home (back/right) -->
-    <div id="fab-bar">
-      <div id="reload-fab" class="fab-btn" title="Reload" aria-label="Reload page">
-        <svg id="reload-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="23 4 23 10 17 10"/>
-          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-        </svg>
-      </div>
-      <div id="home-fab" title="Home" aria-label="Go home">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-          <polyline points="9 22 9 12 15 12 15 22"/>
-        </svg>
-      </div>
-    </div>
-
     <!-- Yellow reload/network status toast -->
     <div id="reload-toast"></div>
 
@@ -527,7 +355,14 @@
       const aboutLink  = document.getElementById('about-link')
       const bar     = document.getElementById('searchbar')
       const homeFab = document.getElementById('home-fab')
-      const fabBar = document.getElementById('fab-bar')
+      const urlbar = document.getElementById('urlbar')
+      const backBtn = document.getElementById('back-btn')
+      const fwdBtn = document.getElementById('fwd-btn')
+      let sj = null
+      const stack = []
+      let pos = -1
+      let loading = false
+      let traveling = false
       const reloadFab = document.getElementById('reload-fab')
       const reloadIcon = document.getElementById('reload-icon')
       const reloadToast = document.getElementById('reload-toast')
@@ -585,16 +420,7 @@
       let browsing = false
 
       // ── Release notes modal ──────────────────────────────────────────
-      const releaseOverlay = document.getElementById('release-overlay')
-      const releaseCloseBtn = document.getElementById('release-close-btn')
-
-      function showReleaseModal() {
-        releaseOverlay.classList.add('visible')
-      }
-      function hideReleaseModal() {
-        releaseOverlay.classList.remove('visible')
-      }
-      releaseCloseBtn.addEventListener('click', hideReleaseModal)
+      
 
       // ── Transport verification ──────────────────────────────────────
       // Queries bare-mux's own SharedWorker directly via getTransport() —
@@ -850,53 +676,96 @@
       // resolves inside the init sequence below — this avoids briefly
       // showing the built-in fallback before a fork's custom .txt values load
 
+      function updateButtons() {
+        backBtn.disabled = browsing ? pos <= 0 : pos < 0
+        fwdBtn.disabled = !browsing || pos >= stack.length - 1
+      }
+
       function showHome() {
+        cancelReload()
         browsing = false
+        loading = false
+        traveling = false
         home.classList.remove('hidden')
         frame.classList.remove('visible')
-        fabBar.classList.remove('visible')
+        frame.contentWindow.location.replace('about:blank') // stops audio and video
         buildLabel.style.display = ''
         aboutLink.style.display = ''
         bar.value = ''
-        cancelReload()
+        urlbar.value = ''
+        finishLoadBar()
+        updateButtons()
       }
 
-      function showBrowser(encodedUrl) {
+      function load(url) {
+        if (!sj) return
         startLoadBar()
-        if (!browsing) {
-          frame.contentWindow.location.replace(encodedUrl)
-        } else {
-          frame.src = encodedUrl
-        }
+        loading = true
+        if (!browsing) history.pushState({ browsing: true }, '')
+        browsing = true
         home.classList.add('hidden')
         frame.classList.add('visible')
-        fabBar.classList.add('visible')
-        // Direct display:none guarantee — independent of z-index stacking,
-        // cannot be defeated by any CSS stacking context issue
         buildLabel.style.display = 'none'
         aboutLink.style.display = 'none'
-        if (!browsing) {
-          history.pushState({ browsing: true }, '')
-          browsing = true
-        }
+        urlbar.value = url
+        urlbar.blur()
+        frame.contentWindow.location.replace(sj.encodeUrl(url))
+        updateButtons()
       }
 
-      // Fire the loading bar to completion whenever the iframe finishes
-      // loading — this covers both initial navigation and in-site link clicks
-      frame.addEventListener('load', () => {
-        if (browsing) {
-          finishLoadBar()
-        }
-      })
+      function navigate(raw) {
+        const url = toUrl(raw)
+        if (!url) return
+        traveling = false
+        load(url)
+      }
 
-      // The manual home button — direct call, no history/popstate involved
-      // at all, so it can never be broken by Chrome's iframe joint history
+      // Read the address the frame is really on and keep our own history
+      function record() {
+        if (!browsing) return
+        let url
+        try {
+          const href = frame.contentWindow.location.href
+          if (href === 'about:blank') return
+          url = sj.decodeUrl(href)
+        } catch (e) { return }
+        if (traveling) stack[pos] = url
+        else if (url !== stack[pos]) {
+          stack.splice(pos + 1)
+          stack.push(url)
+          pos = stack.length - 1
+        }
+        traveling = false
+        if (document.activeElement !== urlbar) urlbar.value = url
+        updateButtons()
+      }
+
+      function go(step) {
+        if (!browsing) { if (pos < 0) return }
+        else if (pos + step < 0 || pos + step >= stack.length) return
+        else pos += step
+        traveling = true
+        load(stack[pos])
+      }
+
+      frame.addEventListener('load', () => {
+        if (!browsing) return
+        loading = false
+        finishLoadBar()
+        record()
+      })
+      // catches single-page sites that change address without a load
+      setInterval(() => { if (!loading) record() }, 700)
+
+      backBtn.addEventListener('click', () => go(-1))
+      fwdBtn.addEventListener('click', () => go(1))
       homeFab.addEventListener('click', () => {
         showHome()
         history.replaceState({ home: true }, '')
       })
+      urlbar.addEventListener('keydown', e => { if (e.key === 'Enter') navigate(urlbar.value) })
+      urlbar.addEventListener('focus', () => urlbar.select())
 
-      // ── Reload button ─────────────────────────────────────────────────
       const RELOAD_ICON = `
         <polyline points="23 4 23 10 17 10"/>
         <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
@@ -1103,7 +972,7 @@
 
         status.textContent = 'Starting controller…'
         const { ScramjetController } = $scramjetLoadController()
-        const sj = new ScramjetController({
+        sj = new ScramjetController({
           prefix: PREFIX,
           files: {
             wasm: BASE + 'scramjet-engine/scramjet.wasm',
@@ -1145,15 +1014,8 @@
         history.replaceState({ home: true }, '')
         status.textContent = 'Ready'
 
-        // Show the v2 release modal
-        // 2 seconds after the page is confirmed ready
-        setTimeout(showReleaseModal, 2000)
 
-        function navigate(raw) {
-          const url = toUrl(raw)
-          if (!url) return
-          showBrowser(sj.encodeUrl(url))
-        }
+        
 
         document.getElementById('go-btn').addEventListener('click', () => navigate(bar.value))
         bar.addEventListener('keydown', e => { if (e.key === 'Enter') navigate(bar.value) })
