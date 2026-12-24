@@ -49,16 +49,6 @@
       }
       #about-link:hover { color: rgba(255,255,255,0.55); }
 
-      /* ── Confetti canvas — foreground layer over everything ─────────── */
-      #confetti-canvas {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 200;
-        pointer-events: none;
-      }
-
       /* ── Release notes modal ─────────────────────────────────────── */
       #release-overlay {
         position: fixed;
@@ -407,8 +397,6 @@
     </style>
   </head>
   <body>
-    <canvas id="confetti-canvas"></canvas>
-
     <div id="release-overlay">
       <div id="release-modal">
         <h2>Welcome to Scramjet STATIC v2</h2>
@@ -430,7 +418,6 @@
             <li>Added an About page (about.md) linked from the home screen, plus a build version label</li>
             <li>Added fork-friendly configuration — wisp.txt and transport.txt at the repo root let anyone who forks the project set their own default WISP server or transport method just by editing a text file, no code changes required</li>
             <li>Added a one-time "Welcome to Scramjet STATIC v2" release popup with full changelog, shown on first visit to this version</li>
-            <li>Added confetti celebration animation on the home screen for the v2 launch</li>
             <li>Fixed home screen footer text (build label and About link) remaining visible through the proxy iframe instead of being hidden while browsing</li>
             <li>General stability improvements across service worker registration, IndexedDB handling, and transport initialization</li>
             <li>Full firefox support is now added, expoy transport enables compatibility with Firefox</li>
@@ -596,111 +583,6 @@
       }
 
       let browsing = false
-
-      // ── Confetti system ──────────────────────────────────────────────
-      // Canvas-based, foreground layer (z-index above the iframe).
-      // Each piece has a fake-depth "scale" that makes closer pieces
-      // bigger/faster and farther pieces smaller/slower for a 2.5D feel,
-      // plus per-piece rotation on two axes to simulate tumbling.
-      const confettiCanvas = document.getElementById('confetti-canvas')
-      const cctx = confettiCanvas.getContext('2d')
-      const CONFETTI_COLORS = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ff924c', '#52d1dc', '#ff6fb5']
-
-      let confettiPieces = []
-      let confettiRunning = false
-      let confettiRAF = null
-      let confettiStopTimer = null
-
-      function resizeConfettiCanvas() {
-        confettiCanvas.width = window.innerWidth
-        confettiCanvas.height = window.innerHeight
-      }
-      window.addEventListener('resize', resizeConfettiCanvas)
-      resizeConfettiCanvas()
-
-      function makeConfettiPiece() {
-        const depth = 0.4 + Math.random() * 0.9 // fake z-depth: smaller = farther
-        return {
-          x: Math.random() * confettiCanvas.width,
-          y: -20 - Math.random() * confettiCanvas.height * 0.5,
-          w: (6 + Math.random() * 6) * depth,
-          h: (10 + Math.random() * 8) * depth,
-          depth,
-          speedY: (1.4 + Math.random() * 2.2) * depth,
-          driftX: (Math.random() - 0.5) * 1.6,
-          rotX: Math.random() * Math.PI * 2,
-          rotXSpeed: (Math.random() - 0.5) * 0.12,
-          rotZ: Math.random() * Math.PI * 2,
-          rotZSpeed: (Math.random() - 0.5) * 0.1,
-          color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
-          sway: Math.random() * Math.PI * 2,
-          swaySpeed: 0.02 + Math.random() * 0.02,
-        }
-      }
-
-      function seedConfetti(count) {
-        for (let i = 0; i < count; i++) confettiPieces.push(makeConfettiPiece())
-      }
-
-      function drawConfettiPiece(p) {
-        cctx.save()
-        cctx.translate(p.x, p.y)
-        // rotX simulated via horizontal squash (fake 3D tumble)
-        const squash = Math.abs(Math.cos(p.rotX))
-        cctx.rotate(p.rotZ)
-        cctx.scale(Math.max(squash, 0.12), 1)
-        cctx.fillStyle = p.color
-        cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h)
-        // subtle shading edge for a bit of dimensionality
-        cctx.fillStyle = 'rgba(0,0,0,0.15)'
-        cctx.fillRect(-p.w / 2, -p.h / 2, p.w * 0.25, p.h)
-        cctx.restore()
-      }
-
-      function confettiTick() {
-        cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height)
-
-        for (const p of confettiPieces) {
-          p.sway += p.swaySpeed
-          p.y += p.speedY
-          p.x += p.driftX + Math.sin(p.sway) * 0.6
-          p.rotX += p.rotXSpeed
-          p.rotZ += p.rotZSpeed
-
-          if (p.y > confettiCanvas.height + 30) {
-            // Recycle back to top — continuous fall while running
-            p.y = -20 - Math.random() * 60
-            p.x = Math.random() * confettiCanvas.width
-          }
-
-          drawConfettiPiece(p)
-        }
-
-        if (confettiRunning) {
-          confettiRAF = requestAnimationFrame(confettiTick)
-        }
-      }
-
-      function startConfetti() {
-        if (confettiRunning) return
-        confettiRunning = true
-        confettiPieces = []
-        seedConfetti(140)
-        confettiCanvas.style.display = 'block'
-        confettiTick()
-      }
-
-      function stopConfetti() {
-        confettiRunning = false
-        clearTimeout(confettiStopTimer)
-        if (confettiRAF) cancelAnimationFrame(confettiRAF)
-        // Let existing pieces fall off screen naturally rather than
-        // vanishing abruptly, then clear the canvas
-        setTimeout(() => {
-          cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height)
-          confettiCanvas.style.display = 'none'
-        }, 600)
-      }
 
       // ── Release notes modal ──────────────────────────────────────────
       const releaseOverlay = document.getElementById('release-overlay')
@@ -1001,21 +883,9 @@
 
       // Fire the loading bar to completion whenever the iframe finishes
       // loading — this covers both initial navigation and in-site link clicks
-      let confettiStoppedForSession = false
       frame.addEventListener('load', () => {
         if (browsing) {
           finishLoadBar()
-          // Once a proxied page has successfully loaded, give it 5 seconds
-          // of "working" confirmation, then let confetti stop permanently
-          // for this session (homepage confetti only, never returns once
-          // you've successfully browsed somewhere).
-          if (!confettiStoppedForSession && confettiRunning) {
-            clearTimeout(confettiStopTimer)
-            confettiStopTimer = setTimeout(() => {
-              confettiStoppedForSession = true
-              stopConfetti()
-            }, 5000)
-          }
         }
       })
 
@@ -1275,9 +1145,8 @@
         history.replaceState({ home: true }, '')
         status.textContent = 'Ready'
 
-        // Start homepage confetti immediately, show the v2 release modal
+        // Show the v2 release modal
         // 2 seconds after the page is confirmed ready
-        startConfetti()
         setTimeout(showReleaseModal, 2000)
 
         function navigate(raw) {
