@@ -273,6 +273,47 @@
   #accent-input{width:44px;height:32px;border:0;background:none;cursor:pointer}
   @media(pointer:coarse){#urlbar,#searchbar,#wisp-url-input,#engine-select{font-size:16px}.tb{height:44px}}
   @media(max-width:480px){#wisp-panel .wisp-row{flex-wrap:wrap}#wisp-url-input,.transport-toggle{flex-basis:100%}.transport-opt .suggested{display:none}#reload-toast{white-space:normal;left:12px;right:12px}}
+
+  /* tabs, layouts, settings */
+  :root{--bg:#000;--t:calc(88px + env(safe-area-inset-top, 0px));--l:0px;--b:0px}
+  body,#home{background:var(--bg)}
+  #toolbar{height:var(--t);flex-wrap:wrap;align-content:flex-start;row-gap:0}
+  .tb,#urlform{margin-top:8px}
+  #tabs{order:-1;flex:0 0 100%;display:flex;align-items:center;gap:4px;height:36px;min-width:0}
+  #tab-list{display:flex;gap:4px;overflow-x:auto;min-width:0;scrollbar-width:none}
+  .tab{flex:1 1 160px;min-width:110px;max-width:160px;display:flex;align-items:center;height:30px;border-radius:8px;background:#1d2026;color:#aeb4bd;font-size:12px}
+  .tab.active{background:#2d323b;color:#fff;box-shadow:inset 0 -2px var(--accent)}
+  .tab button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;height:100%}
+  .tab .name{flex:1;min-width:0;padding:0 8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tab .close{width:30px}
+  #tabs #new-tab{margin:0;height:30px}
+  .view{position:fixed;top:var(--t);left:var(--l);width:calc(100% - var(--l));height:calc(100% - var(--t) - var(--b));border:0;background:#fff;z-index:17;display:none}
+  .view.visible{display:block}
+  #home{top:var(--t);left:var(--l);bottom:var(--b);padding:24px 0}
+  #home>:last-child{margin-bottom:auto}
+  #load-bar{top:calc(var(--t) - 2px);left:var(--l)}
+  #customize-btn{margin-top:1.6rem;background:none;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:#aaa;padding:.45rem 1.1rem;cursor:pointer}
+  body.pos-left{--t:0px;--l:240px}
+  .pos-left #toolbar{right:auto;width:var(--l);height:100%;border:0;border-right:1px solid #2a2e35;justify-content:space-between}
+  .pos-left #urlform{order:1;flex:0 0 100%;margin-left:0}
+  .pos-left #urlbar{margin:0}
+  .pos-left #tabs{order:2;flex-direction:column;align-items:stretch;justify-content:flex-start;height:calc(100% - 100px);margin-top:10px}
+  .pos-left #tab-list{flex-direction:column;overflow-y:auto;min-height:0}
+  .pos-left .tab{flex:0 0 34px;max-width:none}
+  .pos-left #load-bar{top:0}
+  body.pos-bottom{--t:env(safe-area-inset-top, 0px);--b:calc(88px + env(safe-area-inset-bottom, 0px))}
+  .pos-bottom #toolbar{top:auto;bottom:0;height:var(--b);padding-top:0;padding-bottom:env(safe-area-inset-bottom, 0px);border:0;border-top:1px solid #2a2e35}
+  .pos-bottom #load-bar{top:var(--t)}
+  #settings{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px}
+  #settings[hidden]{display:none}
+  .sheet{width:min(600px,100%);max-height:100%;overflow-y:auto;background:#14161a;border:1px solid #2a2e35;border-radius:16px;padding:14px}
+  .sheet-head,.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .sheet .tb{margin:0}
+  .set-row select,.set-row input{width:55%;background:#0d1216;color:#fff;border:1px solid #333a44;border-radius:8px;padding:8px}
+  .sheet #wisp-panel{width:100%;margin:0}
+  .set-foot{display:flex;justify-content:space-between;margin-top:10px;font-size:12px}
+  .set-foot #build-label,.set-foot #about-link{position:static}
+  @media(pointer:coarse){.set-row select,.set-row input{font-size:16px}.tb{height:40px}}
 </style>
   </head>
   <body>
@@ -288,9 +329,9 @@
           <polyline points="9 22 9 12 15 12 15 22"/>
         </svg></button>
       <form id="urlform" action="#"><input id="urlbar" type="text" inputmode="url" placeholder="Search or enter address" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Address" /></form>
+      <button class="tb" id="settings-btn" aria-label="Settings" title="Settings">&#9881;</button>
+      <div id="tabs"><div id="tab-list"></div><button class="tb" id="new-tab" aria-label="New tab" title="New tab">+</button></div>
     </nav>
-    <div id="build-label">Build 2.0</div>
-    <a id="about-link" href="https://hahahah67-pixel.github.io/scramjet-static/about.md" target="_blank" rel="noopener">about</a>
     <div id="home">
       <h1 class="title">Scramjet <span>STATIC</span></h1>
       <form class="bar-wrap" id="searchform" action="#">
@@ -303,7 +344,16 @@
       </form>
       <p id="status">Initialising…</p>
 
-      <!-- WISP server settings panel -->
+      <button id="customize-btn" type="button">Customize</button>
+    </div>
+
+    <div id="settings" hidden>
+      <div class="sheet" role="dialog" aria-label="Settings">
+        <div class="sheet-head"><b>Settings</b><button class="tb" id="settings-close" aria-label="Close">&#10005;</button></div>
+        <div class="set-row"><label for="layout-select">Toolbar position</label><select id="layout-select"></select></div>
+        <div class="set-row"><label for="name-input">Home title</label><input id="name-input" maxlength="30" placeholder="Scramjet STATIC" /></div>
+        <div class="set-row"><label for="bg-select">Background</label><select id="bg-select"><option value="#000000">Black</option><option value="#0b1020">Midnight</option><option value="#0c1710">Forest</option><option value="#170d1c">Plum</option></select></div>
+        <!-- WISP server settings panel -->
       <div id="wisp-panel">
         <div class="wisp-label">WISP SERVER</div>
         <div class="wisp-row">
@@ -340,16 +390,12 @@
           <input id="accent-input" type="color" value="#7ec8ff" aria-label="Accent color" />
         </div>
       </div>
+        <div class="set-foot"><div id="build-label">Build 2.0</div><a id="about-link" href="https://hahahah67-pixel.github.io/scramjet-static/about.md" target="_blank" rel="noopener">about</a></div>
+      </div>
     </div>
 
     <!-- "wisp server set!" toast -->
     <div id="wisp-toast">wisp server set!</div>
-
-    <iframe
-      id="browser"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"
-      allow="autoplay; fullscreen"
-    ></iframe>
 
     <!-- Baby blue loading bar -->
     <div id="load-bar"></div>
@@ -379,19 +425,16 @@
         console.error('[Scramjet STATIC] Unhandled rejection:', e.reason)
       })
 
-      const frame   = document.getElementById('browser')
-      const buildLabel = document.getElementById('build-label')
-      const aboutLink  = document.getElementById('about-link')
+      let frame = null
+      let tab = null
+      const tabs = []
+      const tabList = document.getElementById('tab-list')
       const bar     = document.getElementById('searchbar')
       const homeFab = document.getElementById('home-fab')
       const urlbar = document.getElementById('urlbar')
       const backBtn = document.getElementById('back-btn')
       const fwdBtn = document.getElementById('fwd-btn')
       let sj = null
-      const stack = []
-      let pos = -1
-      let loading = false
-      let traveling = false
       const reloadFab = document.getElementById('reload-fab')
       const reloadIcon = document.getElementById('reload-icon')
       const reloadToast = document.getElementById('reload-toast')
@@ -446,7 +489,6 @@
         }, 200)
       }
 
-      let browsing = false
 
       // ── Release notes modal ──────────────────────────────────────────
       
@@ -728,87 +770,145 @@
       document.getElementById('searchform').addEventListener('submit', e => { e.preventDefault(); navigate(bar.value) })
 
       function updateButtons() {
-        backBtn.disabled = browsing ? pos <= 0 : pos < 0
-        fwdBtn.disabled = !browsing || pos >= stack.length - 1
+        backBtn.disabled = tab.browsing ? tab.pos <= 0 : tab.pos < 0
+        fwdBtn.disabled = !tab.browsing || tab.pos >= tab.stack.length - 1
+      }
+
+      function renderTabs() {
+        tabList.replaceChildren(...tabs.map(t => {
+          const el = document.createElement('div')
+          el.className = 'tab' + (t === tab ? ' active' : '')
+          const name = document.createElement('button')
+          name.className = 'name'
+          name.textContent = t.title
+          name.onclick = () => select(t)
+          const x = document.createElement('button')
+          x.className = 'close'
+          x.textContent = '\u2715'
+          x.setAttribute('aria-label', 'Close tab')
+          x.onclick = () => closeTab(t)
+          el.append(name, x)
+          return el
+        }))
+        tabList.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      }
+
+      function select(t) {
+        cancelReload()
+        finishLoadBar()
+        tab = t
+        frame = t.frame
+        tabs.forEach(o => o.frame.classList.toggle('visible', o === t && t.browsing))
+        home.classList.toggle('hidden', t.browsing)
+        urlbar.value = t.browsing ? t.stack[t.pos] || t.pending || '' : ''
+        bar.value = ''
+        if (t.browsing && t.loading) startLoadBar()
+        updateButtons()
+        renderTabs()
+      }
+
+      function newTab() {
+        const f = document.createElement('iframe')
+        f.className = 'view'
+        f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads')
+        f.allow = 'autoplay; fullscreen'
+        const t = { frame: f, stack: [], pos: -1, browsing: false, loading: false, traveling: false, title: 'New tab' }
+        f.addEventListener('load', () => {
+          if (!t.browsing) return
+          t.loading = false
+          record(t)
+          if (t !== tab) return
+          finishLoadBar()
+          if (reloading) finishReload()
+        })
+        document.getElementById('load-bar').before(f)
+        tabs.push(t)
+        select(t)
+      }
+
+      function closeTab(t) {
+        const i = tabs.indexOf(t)
+        tabs.splice(i, 1)
+        t.frame.remove()
+        if (!tabs.length) newTab()
+        else if (t === tab) select(tabs[Math.min(i, tabs.length - 1)])
+        else renderTabs()
       }
 
       function showHome() {
         cancelReload()
-        browsing = false
-        loading = false
-        traveling = false
+        tab.browsing = tab.loading = tab.traveling = false
+        tab.title = 'New tab'
         home.classList.remove('hidden')
         frame.classList.remove('visible')
         frame.contentWindow.location.replace('about:blank') // stops audio and video
-        buildLabel.style.display = ''
-        aboutLink.style.display = ''
         bar.value = ''
         urlbar.value = ''
         finishLoadBar()
         updateButtons()
+        renderTabs()
       }
 
       function load(url) {
         if (!sj) return
         startLoadBar()
-        loading = true
-        if (!browsing) history.pushState({ browsing: true }, '')
-        browsing = true
+        tab.loading = true
+        if (!tab.browsing) history.pushState({ browsing: true }, '')
+        tab.browsing = true
+        tab.pending = url
+        try { tab.title = new URL(url).hostname } catch (e) { tab.title = url }
         home.classList.add('hidden')
         frame.classList.add('visible')
-        buildLabel.style.display = 'none'
-        aboutLink.style.display = 'none'
         urlbar.value = url
         urlbar.blur()
         bar.blur()
         frame.contentWindow.location.replace(sj.encodeUrl(url))
         updateButtons()
+        renderTabs()
       }
 
       function navigate(raw) {
         const url = toUrl(raw)
         if (!url) return
         if (!ready) { queued = raw; urlbar.blur(); bar.blur(); return }
-        traveling = false
+        tab.traveling = false
         load(url)
       }
 
-      // Read the address the frame is really on and keep our own history
-      function record() {
-        if (!browsing) return
-        let url
+      // Read the address each frame is really on and keep our own history
+      function record(t) {
+        if (!t.browsing) return
+        let url, title
         try {
-          const href = frame.contentWindow.location.href
+          const href = t.frame.contentWindow.location.href
           if (href === 'about:blank') return
           url = sj.decodeUrl(href)
+          title = t.frame.contentDocument.title
         } catch (e) { return }
-        if (traveling) stack[pos] = url
-        else if (url !== stack[pos]) {
-          stack.splice(pos + 1)
-          stack.push(url)
-          pos = stack.length - 1
+        if (t.traveling) t.stack[t.pos] = url
+        else if (url !== t.stack[t.pos]) {
+          t.stack.splice(t.pos + 1)
+          t.stack.push(url)
+          t.pos = t.stack.length - 1
         }
-        traveling = false
-        if (document.activeElement !== urlbar) urlbar.value = url
-        updateButtons()
+        t.traveling = false
+        if (t === tab) {
+          if (document.activeElement !== urlbar) urlbar.value = url
+          updateButtons()
+        }
+        if (title && title !== t.title) { t.title = title; renderTabs() }
       }
 
       function go(step) {
-        if (!browsing) { if (pos < 0) return }
-        else if (pos + step < 0 || pos + step >= stack.length) return
-        else pos += step
-        traveling = true
-        load(stack[pos])
+        if (!tab.browsing) { if (tab.pos < 0) return }
+        else if (tab.pos + step < 0 || tab.pos + step >= tab.stack.length) return
+        else tab.pos += step
+        tab.traveling = true
+        load(tab.stack[tab.pos])
       }
 
-      frame.addEventListener('load', () => {
-        if (!browsing) return
-        loading = false
-        finishLoadBar()
-        record()
-      })
       // catches single-page sites that change address without a load
-      setInterval(() => { if (!loading) record() }, 700)
+      setInterval(() => tabs.forEach(t => { if (!t.loading) record(t) }), 700)
 
       backBtn.addEventListener('click', () => go(-1))
       fwdBtn.addEventListener('click', () => go(1))
@@ -817,6 +917,45 @@
         history.replaceState({ home: true }, '')
       })
       urlbar.addEventListener('focus', () => urlbar.select())
+      document.getElementById('new-tab').addEventListener('click', newTab)
+
+      // ── Settings ──
+      const settings = document.getElementById('settings')
+      const layoutSelect = document.getElementById('layout-select')
+      const nameInput = document.getElementById('name-input')
+      const bgSelect = document.getElementById('bg-select')
+      const phone = matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)')
+      const read = k => { try { return localStorage.getItem(k) } catch (e) { return null } }
+      const write = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} }
+      const layoutKey = () => phone.matches ? 'fish-layout-mobile' : 'fish-layout-desktop'
+
+      function applyLayout() {
+        const other = phone.matches ? ['bottom', 'Bottom'] : ['left', 'Left (vertical tabs)']
+        layoutSelect.replaceChildren(new Option('Top', 'top'), new Option(other[1], other[0]))
+        layoutSelect.value = read(layoutKey()) === other[0] ? other[0] : 'top'
+        document.body.classList.remove('pos-left', 'pos-bottom')
+        document.body.classList.add('pos-' + layoutSelect.value)
+      }
+      function applyHome() {
+        const name = nameInput.value.trim()
+        const title = document.querySelector('.title')
+        if (name) title.textContent = name
+        else title.innerHTML = 'Scramjet <span>STATIC</span>'
+        document.documentElement.style.setProperty('--bg', bgSelect.value)
+      }
+      nameInput.value = read('fish-name') || ''
+      bgSelect.value = read('fish-bg') || bgSelect.value
+      if (bgSelect.selectedIndex < 0) bgSelect.selectedIndex = 0
+      applyLayout()
+      applyHome()
+      phone.addEventListener('change', applyLayout)
+      layoutSelect.addEventListener('change', () => { write(layoutKey(), layoutSelect.value); applyLayout() })
+      nameInput.addEventListener('input', () => { write('fish-name', nameInput.value); applyHome() })
+      bgSelect.addEventListener('change', () => { write('fish-bg', bgSelect.value); applyHome() })
+      for (const id of ['settings-btn', 'customize-btn']) document.getElementById(id).addEventListener('click', () => { settings.hidden = false })
+      document.getElementById('settings-close').addEventListener('click', () => { settings.hidden = true })
+      settings.addEventListener('click', e => { if (e.target === settings) settings.hidden = true })
+      addEventListener('keydown', e => { if (e.key === 'Escape') settings.hidden = true })
 
       const RELOAD_ICON = `
         <polyline points="23 4 23 10 17 10"/>
@@ -876,7 +1015,7 @@
       }
 
       function startReload() {
-        if (!browsing || reloading) return
+        if (!tab.browsing || reloading) return
 
         // No network — fail immediately with the wifi message
         if (!navigator.onLine) {
@@ -959,20 +1098,14 @@
         }
       })
 
-      // When the iframe finishes reloading, close out the reload UI state
-      frame.addEventListener('load', () => {
-        if (reloading) {
-          clearTimeout(reloadWatchdog)
-          finishReload()
-        }
-      })
-
       window.addEventListener('popstate', (e) => {
         if (e.state && e.state.browsing) {
           showHome()
           history.replaceState({ home: true }, '')
         }
       })
+
+      newTab()
 
       function toUrl(raw) {
         const s = raw.trim()
