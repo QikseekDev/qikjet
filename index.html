@@ -9,6 +9,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet" />
     <script src="./bare-mux/bare-mux.js"></script>
     <style>
+  /* look inspired by staticsjv2 */
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
       html, body { height: 100%; overflow: hidden; background: #000; font-family: 'Roboto', sans-serif; color: #fff; }
       #home { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 12vh; background: #000; z-index: 10; transition: opacity 0.18s ease; }
@@ -314,6 +317,22 @@
   .set-foot{display:flex;justify-content:space-between;margin-top:10px;font-size:12px}
   .set-foot #build-label,.set-foot #about-link{position:static}
   @media(pointer:coarse){.set-row select,.set-row input{font-size:16px}.tb{height:40px}}
+
+  body,input,button,select{font-family:Inter,system-ui,sans-serif}
+  #toolbar{background:#0a0a0a;border-color:#1f1f1f}
+  .tb{border-radius:8px;background:#0f0f0f;color:#a1a1aa}.tb:hover{background:#1a1a1a;color:#fff}
+  #urlbar{border-radius:8px;background:#0f0f0f;border-color:#1f1f1f;font-size:13px}
+  .tab{background:#0f0f0f;border:1px solid #1f1f1f;border-radius:8px 8px 0 0}.tab.active{background:#1a1a1a;border-color:#2a2a2a}
+  .sheet{background:#0f0f0f;border-color:#2a2a2a}
+  #clock{font-size:4rem;font-weight:600;letter-spacing:-2px;color:#fff;margin-top:auto}
+  #date{color:#71717a;font-size:14px;margin-bottom:20px}
+  #home>.title{margin-top:0;font-size:1.4rem}
+  #links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 12px}
+  #links button,#servers button{background:#0f0f0f;border:1px solid #1f1f1f;border-radius:12px;color:#e4e4e7;padding:10px 16px;cursor:pointer}
+  #links button:hover,#servers button:hover{background:#1a1a1a;border-color:#2a2a2a}
+  #servers{display:grid;gap:6px;margin-bottom:8px}
+  #servers button{display:flex;justify-content:space-between;gap:8px}
+  @media(pointer:coarse){#urlbar{font-size:16px}}
 </style>
   </head>
   <body>
@@ -333,6 +352,8 @@
       <div id="tabs"><div id="tab-list"></div><button class="tb" id="new-tab" aria-label="New tab" title="New tab">+</button></div>
     </nav>
     <div id="home">
+      <div id="clock"></div>
+      <div id="date"></div>
       <h1 class="title">Scramjet <span>STATIC</span></h1>
       <form class="bar-wrap" id="searchform" action="#">
         <input id="searchbar" type="text" placeholder="Browse the web" enterkeyhint="go" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" />
@@ -342,6 +363,7 @@
           </svg>
         </button>
       </form>
+      <div id="links"><button type="button" data-url="youtube.com">YouTube</button><button type="button" data-url="wikipedia.org">Wikipedia</button><button type="button" data-url="reddit.com">Reddit</button><button type="button" data-url="github.com">GitHub</button></div>
       <p id="status">Initialising…</p>
 
       <button id="customize-btn" type="button">Customize</button>
@@ -356,6 +378,7 @@
         <!-- WISP server settings panel -->
       <div id="wisp-panel">
         <div class="wisp-label">WISP SERVER</div>
+        <div id="servers"></div>
         <div class="wisp-row">
           <input id="wisp-url-input" type="text" autocomplete="off" spellcheck="false" />
           <button id="wisp-set-btn" class="wisp-btn">Set</button>
@@ -518,7 +541,7 @@
       }
 
       const BASE = new URL('./', document.baseURI).pathname
-      let DEFAULT_WISP = 'wss://anura.pro/wisp/'
+      let DEFAULT_WISP = 'wss://glseries.net/wisp/'
       let DEFAULT_TRANSPORT = 'libcurl'
 
       // Fetch fork-configurable defaults from wisp.txt and transport.txt at
@@ -1207,5 +1230,40 @@
         console.error('[Scramjet STATIC] init error:', err)
       }
     </script>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id)
+    const tick = () => {
+      const d = new Date()
+      $('clock').textContent = d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})
+      $('date').textContent = d.toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric'})
+    }
+    tick(); setInterval(tick, 1000)
+    $('links').addEventListener('click', e => {
+      const url = e.target.dataset.url
+      if (!url) return
+      $('searchbar').value = url
+      $('searchform').requestSubmit()
+    })
+    for (const url of ['wss://glseries.net/wisp/', 'wss://anura.pro/wisp/']) {
+      const b = document.createElement('button')
+      b.type = 'button'
+      const ping = document.createElement('span')
+      b.append(new URL(url).host, ping)
+      b.onclick = () => { $('wisp-url-input').value = url; $('wisp-set-btn').click() }
+      $('servers').append(b)
+      const test = () => {
+        ping.textContent = 'testing…'
+        const start = performance.now()
+        const ws = new WebSocket(url)
+        const done = text => { clearTimeout(timer); ping.textContent = text; ws.onopen = ws.onerror = null; ws.close() }
+        const timer = setTimeout(() => done('offline'), 5000)
+        ws.onopen = () => done(Math.round(performance.now() - start) + ' ms')
+        ws.onerror = () => done('offline')
+      }
+      $('settings-btn').addEventListener('click', test)
+    }
+  })()
+</script>
   </body>
 </html>
