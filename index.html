@@ -333,21 +333,39 @@
   #servers{display:grid;gap:6px;margin-bottom:8px}
   #servers button{display:flex;justify-content:space-between;gap:8px}
   @media(pointer:coarse){#urlbar{font-size:16px}}
+
+  #urlform{position:relative}
+  #urlform #home-fab{position:absolute;right:4px;top:12px;margin:0;width:28px;height:28px;background:none}
+  #urlbar{padding-right:40px}
+  .pos-left #urlform #home-fab{top:4px}
+  #settings{background:rgba(0,0,0,.8);backdrop-filter:blur(4px)}
+  .sheet{width:min(440px,100%);padding:0 18px 18px;border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.6)}
+  .sheet-head{position:sticky;top:0;z-index:1;background:#0f0f0f;padding:12px 0;border-bottom:1px solid #1f1f1f;font-size:15px}
+  .set-row{background:#141414;border:1px solid #1f1f1f;border-radius:10px;padding:8px 12px;font-size:13px}
+  .sheet #wisp-panel{background:none;border:0;padding:0;box-shadow:none}
+  .sheet .wisp-label{color:#71717a;font-size:12px;font-weight:600;margin:14px 0 8px}
+  .sheet input:not([type=checkbox]):not([type=color]),.sheet select{background:#141414;border:1px solid #2a2a2a;border-radius:8px;color:#e4e4e7}
+  .sheet .wisp-btn,.sheet .transport-opt{border-radius:8px}
+  .auto{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px;color:#e4e4e7}
+  .auto input{width:18px;height:18px;accent-color:var(--accent)}
+  #servers button{width:100%;font-size:13px;border-radius:10px}
+  #servers button.on{border-color:var(--accent);background:#1a1a1a}
+  #servers em{font-style:normal;color:#71717a}#servers em.good{color:#22c55e}#servers em.slow{color:#f59e0b}#servers em.bad{color:#ef4444}
 </style>
   </head>
   <body>
     <nav id="toolbar">
-      <button class="tb" id="back-btn" aria-label="Back" title="Back" disabled>&#8592;</button>
-      <button class="tb" id="fwd-btn" aria-label="Forward" title="Forward" disabled>&#8594;</button>
+      <button class="tb" id="back-btn" aria-label="Back" title="Back" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <button class="tb" id="fwd-btn" aria-label="Forward" title="Forward" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
       <button class="tb" id="reload-fab" aria-label="Reload" title="Reload"><svg id="reload-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="23 4 23 10 17 10"/>
           <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
         </svg></button>
-      <button class="tb" id="home-fab" aria-label="Home" title="Home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      
+      <form id="urlform" action="#"><input id="urlbar" type="text" inputmode="url" placeholder="Search or enter address" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Address" /><button type="button" class="tb" id="home-fab" aria-label="Home" title="Home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
           <polyline points="9 22 9 12 15 12 15 22"/>
-        </svg></button>
-      <form id="urlform" action="#"><input id="urlbar" type="text" inputmode="url" placeholder="Search or enter address" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Address" /></form>
+        </svg></button></form>
       <button class="tb" id="settings-btn" aria-label="Settings" title="Settings">&#9881;</button>
       <div id="tabs"><div id="tab-list"></div><button class="tb" id="new-tab" aria-label="New tab" title="New tab">+</button></div>
     </nav>
@@ -378,6 +396,7 @@
         <!-- WISP server settings panel -->
       <div id="wisp-panel">
         <div class="wisp-label">WISP SERVER</div>
+        <label class="auto"><span>Auto: fastest server, with failover</span><input type="checkbox" id="auto-wisp" checked /></label>
         <div id="servers"></div>
         <div class="wisp-row">
           <input id="wisp-url-input" type="text" autocomplete="off" spellcheck="false" />
@@ -1139,11 +1158,89 @@
         return engineSelect.value + encodeURIComponent(s)
       }
 
+      const SERVERS = ["wss://glseries.net/wisp/", "wss://wisp.mercurywork.shop/", "wss://anura.pro/wisp/", "wss://wisp.terbiumon.top/wisp/", "wss://wisp.freewisp.org/", "wss://wisp.moderncentral.net/wisp/", "wss://wisp2.moderncentral.net/wisp/", "wss://wisp.webmc.xyz/"]
+      const autoBox = document.getElementById('auto-wisp')
+      let autoOn = true
+      try { autoOn = localStorage.getItem('fish-auto') !== '0' } catch (e) {}
+      autoBox.checked = autoOn
+      const rows = new Map()
+      for (const url of SERVERS) {
+        const b = document.createElement('button')
+        b.type = 'button'
+        const name = document.createElement('span')
+        name.textContent = new URL(url).host
+        const ping = document.createElement('em')
+        b.append(name, ping)
+        b.onclick = async () => { setAuto(false); await applyWisp(url); mark() }
+        rows.set(url, { b, ping })
+        document.getElementById('servers').append(b)
+      }
+      function setAuto(on) {
+        autoOn = autoBox.checked = on
+        try { localStorage.setItem('fish-auto', on ? '1' : '0') } catch (e) {}
+      }
+      function mark() {
+        rows.forEach((r, url) => r.b.classList.toggle('on', url === wispInput.value))
+      }
+      // resolves to the ping in ms, or Infinity if the server does not speak Wisp
+      function probe(url) {
+        return new Promise(resolve => {
+          let ws, timer
+          const start = performance.now()
+          const done = ms => {
+            clearTimeout(timer)
+            const r = rows.get(url)
+            if (r) {
+              r.ping.textContent = ms === Infinity ? 'offline' : ms + ' ms'
+              r.ping.className = ms === Infinity ? 'bad' : ms < 250 ? 'good' : 'slow'
+            }
+            if (ws) { ws.onmessage = ws.onerror = ws.onclose = null; ws.close() }
+            resolve(ms)
+          }
+          try { ws = new WebSocket(url) } catch (e) { return done(Infinity) }
+          timer = setTimeout(() => done(Infinity), 4000)
+          ws.onmessage = () => done(Math.round(performance.now() - start))
+          ws.onerror = ws.onclose = () => done(Infinity)
+        })
+      }
+      async function fastest() {
+        const results = await Promise.all(SERVERS.map(async url => [url, await probe(url)]))
+        const up = results.filter(r => r[1] !== Infinity).sort((x, y) => x[1] - y[1])
+        return up.length ? up[0][0] : null
+      }
+      async function useWisp(url) {
+        await currentConn.setTransport(transportPath(currentTransport), [{ wisp: url }])
+        wispInput.value = url
+        mark()
+      }
+      let checking = false
+      async function autoCheck(repick) {
+        if (checking || !autoOn || !currentConn || !navigator.onLine) return
+        checking = true
+        try {
+          if (repick || await probe(wispInput.value) === Infinity) {
+            const best = await fastest()
+            if (best && autoOn && best !== wispInput.value) await useWisp(best)
+          }
+        } catch (e) { console.warn('[Scramjet STATIC] auto WISP failed:', e) }
+        checking = false
+      }
+      autoBox.addEventListener('change', () => { setAuto(autoBox.checked); autoCheck(true) })
+      wispSetBtn.addEventListener('click', () => setAuto(false))
+      wispResetBtn.addEventListener('click', () => { setAuto(true); setTimeout(() => autoCheck(true), 500) })
+      document.getElementById('settings-btn').addEventListener('click', () => { mark(); SERVERS.forEach(probe) })
+      setInterval(() => autoCheck(false), 20000)
+
       try {
         status.textContent = 'Loading configuration…'
+
         await loadForkDefaults()
 
-        const WISP   = getSavedWisp()
+        let WISP = getSavedWisp()
+        if (autoOn) {
+          status.textContent = 'Finding fastest server…'
+          WISP = await fastest() || WISP
+        }
         const PREFIX = BASE + 'scramjet/'
 
         wispInput.value = WISP
@@ -1245,24 +1342,6 @@
       $('searchbar').value = url
       $('searchform').requestSubmit()
     })
-    for (const url of ['wss://glseries.net/wisp/', 'wss://anura.pro/wisp/']) {
-      const b = document.createElement('button')
-      b.type = 'button'
-      const ping = document.createElement('span')
-      b.append(new URL(url).host, ping)
-      b.onclick = () => { $('wisp-url-input').value = url; $('wisp-set-btn').click() }
-      $('servers').append(b)
-      const test = () => {
-        ping.textContent = 'testing…'
-        const start = performance.now()
-        const ws = new WebSocket(url)
-        const done = text => { clearTimeout(timer); ping.textContent = text; ws.onopen = ws.onerror = null; ws.close() }
-        const timer = setTimeout(() => done('offline'), 5000)
-        ws.onopen = () => done(Math.round(performance.now() - start) + ' ms')
-        ws.onerror = () => done('offline')
-      }
-      $('settings-btn').addEventListener('click', test)
-    }
   })()
 </script>
   </body>
