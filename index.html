@@ -351,6 +351,8 @@
   #servers button{width:100%;font-size:13px;border-radius:10px}
   #servers button.on{border-color:var(--accent);background:#1a1a1a}
   #servers em{font-style:normal;color:#71717a}#servers em.good{color:#22c55e}#servers em.slow{color:#f59e0b}#servers em.bad{color:#ef4444}
+  #links button{display:flex;align-items:center;gap:8px}
+  #links img{border-radius:4px}
 </style>
   </head>
   <body>
@@ -381,7 +383,7 @@
           </svg>
         </button>
       </form>
-      <div id="links"><button type="button" data-url="youtube.com">YouTube</button><button type="button" data-url="wikipedia.org">Wikipedia</button><button type="button" data-url="reddit.com">Reddit</button><button type="button" data-url="github.com">GitHub</button></div>
+      <div id="links"><button type="button" data-url="youtube.com"><img src="https://icons.duckduckgo.com/ip3/youtube.com.ico" alt="" width="18" height="18" onerror="this.remove()" />YouTube</button><button type="button" data-url="wikipedia.org"><img src="https://icons.duckduckgo.com/ip3/wikipedia.org.ico" alt="" width="18" height="18" onerror="this.remove()" />Wikipedia</button><button type="button" data-url="reddit.com"><img src="https://icons.duckduckgo.com/ip3/reddit.com.ico" alt="" width="18" height="18" onerror="this.remove()" />Reddit</button><button type="button" data-url="github.com"><img src="https://icons.duckduckgo.com/ip3/github.com.ico" alt="" width="18" height="18" onerror="this.remove()" />GitHub</button></div>
       <p id="status">Initialising…</p>
 
       <button id="customize-btn" type="button">Customize</button>
@@ -1337,7 +1339,7 @@
     }
     tick(); setInterval(tick, 1000)
     $('links').addEventListener('click', e => {
-      const url = e.target.dataset.url
+      const url = e.target.closest('button')?.dataset.url
       if (!url) return
       $('searchbar').value = url
       $('searchform').requestSubmit()
