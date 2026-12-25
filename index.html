@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-    <title>Scramjet STATIC</title>
+    <title>Qikjet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet" />
@@ -374,7 +374,7 @@
     <div id="home">
       <div id="clock"></div>
       <div id="date"></div>
-      <h1 class="title">Scramjet <span>STATIC</span></h1>
+      <h1 class="title">Qik<span>jet</span></h1>
       <form class="bar-wrap" id="searchform" action="#">
         <input id="searchbar" type="text" placeholder="Browse the web" enterkeyhint="go" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" />
         <button id="go-btn" type="submit" aria-label="Go">
@@ -393,7 +393,7 @@
       <div class="sheet" role="dialog" aria-label="Settings">
         <div class="sheet-head"><b>Settings</b><button class="tb" id="settings-close" aria-label="Close">&#10005;</button></div>
         <div class="set-row"><label for="layout-select">Toolbar position</label><select id="layout-select"></select></div>
-        <div class="set-row"><label for="name-input">Home title</label><input id="name-input" maxlength="30" placeholder="Scramjet STATIC" /></div>
+        <div class="set-row"><label for="name-input">Home title</label><input id="name-input" maxlength="30" placeholder="Qikjet" /></div>
         <div class="set-row"><label for="bg-select">Background</label><select id="bg-select"><option value="#000000">Black</option><option value="#0b1020">Midnight</option><option value="#0c1710">Forest</option><option value="#170d1c">Plum</option></select></div>
         <!-- WISP server settings panel -->
       <div id="wisp-panel">
@@ -984,7 +984,7 @@
         const name = nameInput.value.trim()
         const title = document.querySelector('.title')
         if (name) title.textContent = name
-        else title.innerHTML = 'Scramjet <span>STATIC</span>'
+        else title.innerHTML = 'Qik<span>jet</span>'
         document.documentElement.style.setProperty('--bg', bgSelect.value)
       }
       nameInput.value = read('fish-name') || ''
